@@ -1,0 +1,93 @@
+{
+  "project": "AI-DataScience-RAG",
+  "task": "Sprint 0 - Task 3: Documentary Corpus Preparation",
+  "created_on": "2026-12-06",
+  "summary": {
+    "selected_documents": 3,
+    "downloaded_documents": 3,
+    "total_pages": 36,
+    "languages": [
+      "English"
+    ],
+    "all_extractable_text": true,
+    "meets_total_page_target_15_40": true
+  },
+  "documents": [
+    {
+      "filename": "data/machine_learning.pdf",
+      "title": "A Few Useful Things to Know about Machine Learning",
+      "authors": [
+        "Pedro Domingos"
+      ],
+      "organization": "Department of Computer Science & Engineering, University of Washington",
+      "topic": "Machine Learning",
+      "language": "English",
+      "pages": 10,
+      "source_url": "https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf",
+      "reference_url": "https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf",
+      "license": "No explicit redistribution license found (publicly accessible author-hosted academic paper; treat as copyrighted unless permission is confirmed)",
+      "redistribution_cleared": false,
+      "download_status": "downloaded",
+      "validation": {
+        "is_pdf": true,
+        "text_extractable": true,
+        "extractable_chars_first3pages": 10569
+      }
+    },
+    {
+      "filename": "data/deep_learning.pdf",
+      "title": "An Introduction to Convolutional Neural Networks",
+      "authors": [
+        "Keiron O'Shea",
+        "Ryan Nash"
+      ],
+      "organization": "arXiv",
+      "topic": "Deep Learning",
+      "language": "English",
+      "pages": 11,
+      "source_url": "https://arxiv.org/pdf/1511.08458.pdf",
+      "reference_url": "https://arxiv.org/abs/1511.08458",
+      "license": "arXiv.org nonexclusive-distrib 1.0 (license granted to arXiv to distribute; not an explicit public redistribution license)",
+      "redistribution_cleared": false,
+      "download_status": "downloaded",
+      "validation": {
+        "is_pdf": true,
+        "text_extractable": true,
+        "extractable_chars_first3pages": 6753
+      }
+    },
+    {
+      "filename": "data/nlp.pdf",
+      "title": "Attention Is All You Need",
+      "authors": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Lukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "organization": "Google Brain / Google Research / University of Toronto (as listed on paper)",
+      "topic": "Natural Language Processing",
+      "language": "English",
+      "pages": 15,
+      "source_url": "https://arxiv.org/pdf/1706.03762.pdf",
+      "reference_url": "https://arxiv.org/abs/1706.03762",
+      "license": "arXiv.org nonexclusive-distrib 1.0 (license granted to arXiv to distribute; not an explicit public redistribution license)",
+      "redistribution_cleared": false,
+      "download_status": "downloaded",
+      "validation": {
+        "is_pdf": true,
+        "text_extractable": true,
+        "extractable_chars_first3pages": 8940
+      }
+    }
+  ],
+  "notes": [
+    "Corpus actif (Option A) : 3 PDF, 36 pages (conforme à la cible 15-40).",
+    "Les PDF supplémentaires présents dans data/ (hors manifeste) ne font pas partie du corpus actif et ne sont pas indexés.",
+    "Ne pas committer les PDF sauf si la redistribution est explicitement autorisée."
+  ]
+}

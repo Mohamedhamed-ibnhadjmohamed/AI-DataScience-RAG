@@ -1,7 +1,11 @@
 venv/
+.venv/
 .env
 __pycache__/
 *.pyc
 database/
 .streamlit/
 .pytest_cache/
+
+# Local corpus PDFs (do not commit unless redistribution is explicitly permitted)
+data/*.pdf
