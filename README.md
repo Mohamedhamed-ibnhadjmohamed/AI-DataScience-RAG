@@ -1,77 +1,78 @@
 # Assistant IA & Data Science – RAG
 
 ## 1. Présentation du projet
-L'Assistant IA & Data Science est une application locale de Retrieval-Augmented Generation (RAG) qui répond à des questions sur le Machine Learning, le Deep Learning, le NLP et la Data Science à partir d'un corpus PDF sélectionné. Le système récupère les passages pertinents des documents dans ChromaDB, construit un prompt fondé sur ces passages, puis génère une réponse avec un LLM local via Ollama.
+
+L’Assistant IA & Data Science est une application locale de **Retrieval-Augmented Generation (RAG)** qui répond à des questions sur le Machine Learning, le Deep Learning et le NLP à partir d’un corpus PDF indexé localement.
+
+Le système :
+
+1. récupère les passages pertinents dans ChromaDB ;
+2. construit un prompt fondé sur ces passages ;
+3. génère une réponse avec un LLM local via Ollama ;
+4. affiche les sources utilisées (nom du PDF et page).
+
+La version actuelle du dépôt utilise le **corpus actif Option A** : 3 documents, 36 pages.
 
 ## 2. Objectifs du projet
-- Fournir des réponses fondées sur des sources documentaires locales.
-- Construire un pipeline RAG modulaire et testable (chargement, découpage, embeddings, récupération, génération).
-- Exposer le pipeline via une interface de chat Streamlit simple.
-- Afficher les sources (nom du PDF + page) et les détails de diagnostic de la récupération.
-- Évaluer le comportement de récupération/génération avec un petit jeu de données vérifiable.
+
+- Fournir des réponses fondées sur des documents locaux.
+- Construire un pipeline RAG modulaire : chargement, nettoyage, découpage, embeddings, récupération et génération.
+- Exposer le pipeline via une interface Streamlit simple.
+- Afficher les sources et un mode diagnostic pour inspecter les passages récupérés.
+- Fournir une fiche-réponse académique au format PDF.
 
 ## 3. Fonctionnalités principales
-- Chargement du corpus PDF et extraction du texte (PyMuPDF).
-- Nettoyage du texte et découpage en passages avec chevauchement (LangChain text splitter).
+
+- Chargement des PDF via PyMuPDF.
+- Nettoyage du texte et découpage avec `RecursiveCharacterTextSplitter`.
 - Embeddings locaux via Ollama (`nomic-embed-text`).
 - Index vectoriel persistant dans ChromaDB (distance cosinus).
-- Récupération sémantique avec top-k et filtrage par seuil de similarité.
-- Génération de réponses fondées sur le contexte via Ollama (`qwen3:1.7b`).
-- Interface de chat Streamlit avec historique de session.
-- Affichage des sources (PDF + page) pour les réponses.
-- Mode diagnostic (activable) affichant les passages récupérés vs filtrés, les distances/similarités et le contenu des passages.
-- Module d'évaluation de base et fichiers reproductibles (jeu de données et rapport d'évaluation).
+- Récupération sémantique top-k avec seuil de similarité.
+- Génération de réponses via Ollama (`qwen3:1.7b`).
+- Interface de chat Streamlit avec historique et bouton d’effacement.
+- Affichage des sources `PDF + page`.
+- Mode diagnostic activable depuis la barre latérale.
 
 ## 4. Technologies utilisées
-- Python
+
+- Python 3.11+ (testé avec Python 3.13)
 - Streamlit
-- PyMuPDF (import `pymupdf` ; compatibilité `fitz` dans l'environnement)
+- PyMuPDF
 - LangChain Text Splitters
-- Ollama (exécution locale des modèles)
+- Ollama
 - ChromaDB
 - python-dotenv
 - pytest
 
 ## 5. Architecture RAG
+
 Pipeline :
-1. Charger les PDF depuis `data/`
-2. Extraire le texte page par page
-3. Nettoyer et découper le texte
-4. Générer les embeddings (Ollama `nomic-embed-text`)
-5. Stocker les vecteurs + métadonnées dans ChromaDB
-6. Générer l'embedding de la question et récupérer les top-k passages
-7. Filtrer les passages selon le seuil de similarité
-8. Construire le contexte/prompt fondé sur les sources (avec libellés source/page)
-9. Générer la réponse avec Ollama (`qwen3:1.7b`)
-10. Afficher la réponse + les sources (+ diagnostic optionnel)
 
-Voir `docs/ARCHITECTURE.md` pour les détails et le diagramme Mermaid.
+1. Lire `data/corpus_manifest.json` pour identifier les PDF actifs.
+2. Charger les PDF avec PyMuPDF.
+3. Nettoyer et découper le texte en chunks avec métadonnées.
+4. Générer les embeddings avec Ollama.
+5. Stocker les vecteurs dans ChromaDB.
+6. Embedding de la question puis récupération des top-k passages.
+7. Filtrage selon `SIMILARITY_THRESHOLD`.
+8. Construction du contexte et du prompt avec libellés source/page.
+9. Génération de la réponse finale via Ollama.
+10. Affichage de la réponse, des sources et du diagnostic optionnel.
 
-## 6. Structure du projet
+Le point d’entrée d’indexation est `src/index_corpus.py`.
+
+## 6. Structure actuelle du dépôt
+
 ```text
 AI-DataScience-RAG/
-├── app.py                      # Interface Streamlit
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── README.md
-├── repence.md                  # Fiche-réponse académique
-├── data/                       # Corpus PDF (PDF ignorés par git par défaut) + métadonnées
+├── .vscode/
+│   └── settings.json
+├── data/
 │   ├── SOURCES.md
-│   └── corpus_manifest.json
-├── database/                   # Persistance locale ChromaDB (générée, ignorée)
-├── docs/
-│   ├── ARCHITECTURE.md
-│   ├── FINAL_AUDIT.md
-│   └── INSTALLATION.md
-├── evaluation/
-│   ├── evaluation_dataset.json
-│   └── results/
-│       ├── evaluation_report.json
-│       ├── evaluation_report.csv
-│       ├── summary.json
-│       └── summary.md
-├── screenshots/                # Captures réelles de l'interface
+│   ├── corpus_manifest.json
+│   └── *.pdf                    # PDF locaux, ignorés par git
+├── database/                    # ChromaDB locale, ignorée par git
+├── screenshots/
 │   └── 01_interface_accueil.png
 ├── src/
 │   ├── __init__.py
@@ -79,34 +80,33 @@ AI-DataScience-RAG/
 │   ├── document_loader.py
 │   ├── embedding_service.py
 │   ├── evaluator.py
-│   ├── index_corpus.py         # Point d'entrée pour l'indexation du corpus
+│   ├── index_corpus.py
 │   ├── llm_service.py
 │   ├── retriever.py
 │   ├── text_processor.py
 │   └── vector_store.py
-└── tests/
-    ├── test_app.py
-    ├── test_context_builder.py
-    ├── test_diagnostic_mode.py
-    ├── test_document_loader.py
-    ├── test_embedding_service.py
-    ├── test_evaluator.py
-    ├── test_llm_service.py
-    ├── test_retriever.py
-    ├── test_text_processor.py
-    └── test_vector_store.py
+├── .env.example
+├── .gitignore
+├── app.py
+├── Fiche_reponse_Mini_projet_RAG.pdf
+├── README.md
+└── requirements.txt
 ```
 
+Remarque : dans l’état actuel du dépôt, les dossiers `tests/`, `docs/` et `evaluation/` ne sont pas versionnés. La fiche académique est fournie par `Fiche_reponse_Mini_projet_RAG.pdf`.
+
 ## 7. Prérequis
-- Windows + PowerShell (les commandes ci-dessous utilisent PowerShell)
-- Python 3.11+ (testé avec Python 3.13 dans cet espace de travail)
+
+- Windows + PowerShell
+- Python 3.11+
 - Ollama installé et démarré localement
 - Modèles Ollama :
   - `nomic-embed-text`
   - `qwen3:1.7b`
 
-## 8. Guide d'installation
-Voir `docs/INSTALLATION.md` pour les étapes complètes. Démarrage rapide :
+## 8. Installation
+
+Depuis la racine du projet :
 
 ```powershell
 py -3.13 -m venv .venv
@@ -115,8 +115,11 @@ py -3.13 -m venv .venv
 Copy-Item .env.example .env
 ```
 
-## 9. Configuration d'Ollama
-Installer/démarrer Ollama, puis télécharger les modèles requis :
+Le fichier `.env` n’est jamais versionné.
+
+## 9. Configuration Ollama
+
+Installer puis démarrer Ollama, puis télécharger les modèles :
 
 ```powershell
 ollama pull nomic-embed-text
@@ -124,87 +127,130 @@ ollama pull qwen3:1.7b
 ollama list
 ```
 
-Paramètres par défaut de `.env` :
-- `OLLAMA_BASE_URL=http://localhost:11434`
-- `LLM_MODEL=qwen3:1.7b`
-- `EMBEDDING_MODEL=nomic-embed-text`
+Paramètres par défaut fournis dans `.env.example` :
 
-## 10. Corpus documentaire
-Les métadonnées du corpus actif sont documentées dans :
-- `data/SOURCES.md`
+```text
+OLLAMA_BASE_URL=http://localhost:11434
+LLM_MODEL=qwen3:1.7b
+EMBEDDING_MODEL=nomic-embed-text
+
+CHUNK_SIZE=800
+CHUNK_OVERLAP=120
+TOP_K=4
+SIMILARITY_THRESHOLD=0.65
+
+CHROMA_PERSIST_DIRECTORY=database
+CHROMA_COLLECTION_NAME=ai_datascience_documents
+```
+
+## 10. Corpus documentaire actif
+
+Les métadonnées sont décrites dans :
+
 - `data/corpus_manifest.json`
+- `data/SOURCES.md`
 
-Les 3 PDF actifs (Option A, corpus indexé) sont :
-- `machine_learning.pdf` (A Few Useful Things to Know about Machine Learning) — 10 pages
-- `deep_learning.pdf` (An Introduction to Convolutional Neural Networks) — 11 pages
-- `nlp.pdf` (Attention Is All You Need) — 15 pages
+Corpus actif : **3 documents, 36 pages** (conforme à la cible 15–40 pages).
 
-**Total corpus actif : 3 documents, 36 pages** (conforme à la cible 15–40 pages).
+| Document | Thème | Pages | Source |
+|---|---|---:|---|
+| `machine_learning.pdf` — *A Few Useful Things to Know about Machine Learning* (Pedro Domingos) | Machine Learning | 10 | https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf |
+| `deep_learning.pdf` — *An Introduction to Convolutional Neural Networks* (Keiron O’Shea, Ryan Nash) | Deep Learning | 11 | https://arxiv.org/pdf/1511.08458.pdf |
+| `nlp.pdf` — *Attention Is All You Need* (Vaswani et al.) | NLP / Transformer | 15 | https://arxiv.org/pdf/1706.03762.pdf |
 
 Remarques :
-- Les PDF sont ignorés par git (`data/*.pdf`) par défaut.
-- Les notes de source/licence/redistribution sont documentées dans `data/SOURCES.md`.
-- D'autres PDF peuvent être présents localement dans `data/`, mais seuls les documents listés dans `data/corpus_manifest.json` constituent le corpus actif indexé.
-- Téléchargez les PDF actifs depuis les URL d'origine indiquées dans `data/SOURCES.md` et placez-les dans `data/`.
 
-## 11. Lancer l'application
-1. Indexer le corpus (requis avant de poser des questions) :
+- Les PDF sont ignorés par git (`data/*.pdf`) : ils doivent être téléchargés localement depuis les URL indiquées dans `data/SOURCES.md`.
+- Seuls les documents listés dans `data/corpus_manifest.json` sont indexés.
+- D’autres PDF peuvent rester présents localement dans `data/` sans faire partie du corpus actif.
+- Aucune licence de redistribution n’est inventée ; les informations disponibles sont celles de `data/SOURCES.md`.
+
+## 11. Indexer et lancer l’application
+
+1. Indexer le corpus :
+
 ```powershell
 .\.venv\Scripts\python.exe -m src.index_corpus
 ```
 
-2. Démarrer Streamlit :
+2. Lancer Streamlit :
+
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-3. Ouvrir l'URL locale affichée par Streamlit (généralement `http://localhost:8501`).
+3. Ouvrir l’URL affichée par Streamlit, généralement `http://localhost:8501`.
 
-## 12. Lancer les tests
+Commande courte si l’environnement `.venv` est déjà activé :
+
+```powershell
+python -m src.index_corpus
+streamlit run app.py
+```
+
+## 12. Commandes de vérification utiles
+
+Afficher les PDF présents dans `data/`, leur taille et leur nombre de pages :
+
+```powershell
+.\.venv\Scripts\python.exe -c "import pathlib, pymupdf; [print(f'{p.name:35} {p.stat().st_size/1024/1024:7.2f} MB  {len(pymupdf.open(p)):>4} pages') for p in sorted(pathlib.Path('data').glob('*.pdf'))]"
+```
+
+Afficher la collection ChromaDB réelle :
+
+```powershell
+@'
+from src.vector_store import get_collection, get_collection_count
+col = get_collection()
+res = col.get(include=["metadatas", "embeddings"])
+metas = res.get("metadatas", []) or []
+embs = res.get("embeddings", [])
+by = {}
+for m in metas:
+    s = (m or {}).get("source", "?")
+    by[s] = by.get(s, 0) + 1
+dim = len(embs[0]) if embs and embs[0] is not None else "N/A"
+print(f"Collection : {col.name}")
+print(f"Metadata   : {col.metadata}")
+print(f"Vecteurs   : {get_collection_count(col)}")
+print(f"Dimension  : {dim}")
+print("Par source : " + ", ".join(f"{k}={v}" for k, v in sorted(by.items())))
+'@ | .\.venv\Scripts\python.exe -
+```
+
+## 13. Tests
+
+Le fichier `requirements.txt` contient `pytest`, mais le dossier `tests/` n’est pas inclus dans l’état actuel du dépôt. Aucun résultat de test n’est donc affirmé dans cette version du README.
+
+Si les tests sont restaurés localement :
+
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Dernière exécution vérifiée dans cet espace de travail : **71 réussis, 1 ignoré** (1 test d'intégration ignoré car la collection Chroma persistante n'était pas indexée).
+## 14. Captures d’écran
 
-## 13. Métriques d'évaluation
-Ressources d'évaluation :
-- Jeu de données : `evaluation/evaluation_dataset.json` (17 questions ; répondables/non répondables ; sources/pages attendues vérifiées par inspection manuelle des termes et pages)
-- Module : `src/evaluator.py`
-- Résultats : `evaluation/results/`
-
-Exécution réelle de l'évaluation de récupération (évaluation historique, corpus précédent de 4 PDF documentés, `k=4`) :
-- Hit Rate@4 : **0.7143**
-- Recall@4 : **0.7143**
-- MRR : **0.5893**
-
-Échantillon réel de génération (4 questions, Ollama local, collection indexée temporaire) :
-- Précision des citations (échantillon) : **0.25**
-- Précision d'abstention (échantillon) : **0.75**
-
-Important :
-- Ces résultats portent sur un périmètre restreint (évaluation historique sur le corpus précédent : 4 PDF / 77 pages, 17 questions, petit échantillon de génération). Le corpus actif (Option A) est désormais de 3 documents / 36 pages.
-- Le chevauchement de tokens est une heuristique lexicale uniquement (pas une mesure de qualité sémantique).
-- Une évaluation humaine reste nécessaire pour l'exactitude, la pertinence, la clarté, la fidélité au contexte et la qualité des citations.
-
-## 14. Captures d'écran
-Le dossier `screenshots/` contient les captures réelles de l'interface utilisées pour la documentation/remise (ex. `screenshots/01_interface_accueil.png`).
+Le dossier `screenshots/` contient la capture versionnée `01_interface_accueil.png`. Des captures supplémentaires peuvent être présentes localement pour la remise.
 
 ## 15. Limites
-- L'index Chroma persistant n'est pas préconstruit dans ce dépôt ; le corpus doit être indexé localement.
-- Corpus et jeu d'évaluation de petite taille.
-- Les autorisations de redistribution des PDF ne sont pas explicitement confirmées pour toutes les sources (les PDF ne sont pas versionnés).
-- La qualité et la vitesse de génération du LLM local dépendent de la machine et du modèle Ollama.
-- Aucun bouton d'indexation automatique dans l'interface (l'indexation se fait via un script/une commande).
 
-## 16. Améliorations futures
-- Ajouter une action d'indexation du corpus dans l'interface (avec confirmation explicite de l'utilisateur).
-- Ajouter un jeu d'évaluation plus large, relu par des humains, et un scoring sémantique.
-- Ajouter une mémoire de conversation et un RAG multi-tours.
-- Ajouter la prise en charge d'autres formats de documents et de filtres sur les métadonnées.
-- Ajouter un workflow CI pour les tests automatisés.
+- La base ChromaDB locale n’est pas versionnée ; il faut indexer le corpus avant les questions.
+- Le corpus actif couvre explicitement Machine Learning, Deep Learning et NLP. Il ne contient pas de document dédié à la Data Science dans l’Option A.
+- Les documents sont en anglais. Les questions formulées avec les termes anglais présents dans le corpus donnent de meilleurs résultats ; le seuil `SIMILARITY_THRESHOLD` peut être ajusté dans `.env` si nécessaire.
+- Les autorisations de redistribution des PDF ne sont pas explicitement confirmées ; les PDF ne sont pas versionnés.
+- La qualité et la vitesse des réponses dépendent de la machine et des modèles Ollama locaux.
+- L’interface ne contient pas de bouton d’indexation automatique.
+
+## 16. Améliorations possibles
+
+- Ajouter un bouton d’indexation dans l’interface.
+- Ajouter un document Data Science court et vérifié au corpus.
+- Restaurer/versionner les tests et les résultats d’évaluation.
+- Ajouter une évaluation humaine plus large.
+- Ajouter la mémoire conversationnelle et le RAG multi-tours.
+- Ajouter un workflow CI.
 
 ## 17. Auteur
-- **ABDOULI Mohamed**
-- **Mohamed Aziz Ben Ghorbel**
+
+- **Mohamed Hamed Ibn Hadj Mohamed**
 - Master SDIA — Projet NLP / RAG (2025-2026)
